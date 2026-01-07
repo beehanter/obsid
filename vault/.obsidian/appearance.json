@@ -1,0 +1,8 @@
+{
+  "baseFontSize": 13,
+  "baseFontSizeAction": true,
+  "nativeMenus": true,
+  "enabledCssSnippets": [
+    "omnisearch-custom"
+  ]
+}

@@ -1,0 +1,26 @@
+name: "Правило обработки входящих заметок"
+description: "Автоматически обрабатывает новые markdown-файлы в папке 'vault/Inbox'. Применяет шаблон, анализирует семантику для заполнения метаданных и перемещает файл в 'vault/Notes'."
+
+trigger:
+  type: "file_created"
+  path: "vault/Inbox/"
+  pattern: "*.md"
+
+steps:
+  - id: "list_inbox_files"
+    name: "Получение списка файлов"
+    description: "Получает актуальный список файлов в папке 'vault/Inbox' с помощью инструмента list_files для предотвращения ошибок."
+    tool: "list_files"
+    path: "vault/Inbox/"
+
+  - id: "apply_template"
+    name: "Применение шаблона"
+    description: "Сверяет файл с шаблоном 'vault/Templates/note.md' и применяет его, если необходимо, объединяя метаданные."
+
+  - id: "fill_metadata"
+    name: "Заполнение метаданных"
+    description: "Анализирует текст заметки для определения и заполнения свойств: title, tags, description, related."
+
+  - id: "move_file"
+    name: "Перемещение файла"
+    description: "Перемещает обработанный файл в папку 'vault/Notes/'."

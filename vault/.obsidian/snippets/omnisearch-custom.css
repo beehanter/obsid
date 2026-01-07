@@ -1,0 +1,25 @@
+/* Стилизация Omnisearch */
+.omnisearch-modal {
+    background: var(--background-primary);
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.omnisearch-input-field {
+    font-size: 15px;
+    padding: 8px 12px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+}
+
+.omnisearch-result__title {
+    color: var(--text-accent);
+    font-weight: bold;
+}
+
+.omnisearch-highlight {
+    background-color: var(--text-selection);
+    color: var(--text-normal);
+    padding: 0 2px;
+    border-radius: 2px;
+}

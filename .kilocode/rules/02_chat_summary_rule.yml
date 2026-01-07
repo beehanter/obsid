@@ -1,0 +1,41 @@
+name: "Правило сводки по окончании чата"
+description: "В конце сессии агент анализирует чат, создает граф знаний в MCP Memory, переносит его в SQLite и очищает временные файлы."
+
+trigger:
+  type: "manual"
+  event: "end_of_chat_session"
+
+steps:
+  - id: "analyze_chat_and_create_graph"
+    name: "Анализ чата и создание графа в MCP Memory"
+    description: "Агент анализирует переписку, выделяет сущности и отношения, и создает их с помощью `memory` MCP."
+    tool: "use_mcp_tool"
+    server: "memory"
+    # Инструменты: create_entities, create_relations
+
+  - id: "persist_graph_to_file"
+    name: "Сохранение графа в memory.jsonl"
+    description: "Выполняется команда `read_graph` на сервере `memory`, чтобы принудительно записать данные из оперативной памяти в файл `memory.jsonl`."
+    tool: "use_mcp_tool"
+    server: "memory"
+    tool_name: "read_graph"
+
+  - id: "migrate_to_sqlite"
+    name: "Миграция данных в SQLite"
+    description: "Запускается скрипт `src/migrate_memory_to_sqlite.py` для переноса данных из `memory.jsonl` в `sqlite_graph.db`."
+    tool: "execute_command"
+    command: "uv run python src/migrate_memory_to_sqlite.py"
+
+  - id: "verify_migration"
+    name: "Проверка миграции"
+    description: "Агент выполняет SELECT-запрос к `sqlite_graph.db` чтобы убедиться, что данные были успешно перенесены."
+    tool: "use_mcp_tool"
+    server: "sqlite"
+    tool_name: "read_query"
+
+  - id: "cleanup_temp_files"
+    name: "Очистка временных файлов"
+    description: "Если проверка прошла успешно, агент очищает файл `memory.jsonl`, так как данные уже находятся в постоянном хранилище."
+    tool: "write_to_file"
+    path: "memory.jsonl"
+    content: "" # Записываем пустую строку для очистки
